@@ -1,0 +1,84 @@
+22:08:02.588 xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data:1  Failed to load resource: the server responded with a status of 500 ()
+22:08:12.699 xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data:1  Failed to load resource: the server responded with a status of 500 ()
+22:08:22.594 xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data:1  Failed to load resource: the server responded with a status of 500 ()
+22:08:32.617 xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data:1  Failed to load resource: the server responded with a status of 500 ()
+22:08:42.592 xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data:1  Failed to load resource: the server responded with a status of 500 ()
+22:08:52.615 xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data:1  Failed to load resource: the server responded with a status of 500 ()
+22:09:02.602 xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data:1  Failed to load resource: the server responded with a status of 500 ()
+22:09:12.602 xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data:1  Failed to load resource: the server responded with a status of 500 ()
+22:09:21.643 index-BoPtDY2s.js:80 Sending to Edge Function: Object
+22:09:22.664 xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data:1  Failed to load resource: the server responded with a status of 500 ()
+22:09:22.880 index-BoPtDY2s.js:80 Edge Function response: Object
+22:09:23.032 xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data:1  Failed to load resource: the server responded with a status of 500 ()
+22:09:32.633 xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data:1  Failed to load resource: the server responded with a status of 500 ()
+22:09:42.828 xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data:1  Failed to load resource: the server responded with a status of 500 ()
+22:09:52.654 xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data:1  Failed to load resource: the server responded with a status of 500 ()
+22:10:02.805 xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data:1  Failed to load resource: the server responded with a status of 500 ()
+22:10:12.830 xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data:1  Failed to load resource: the server responded with a status of 500 ()
+22:10:22.805 xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data:1  Failed to load resource: the server responded with a status of 500 ()
+22:10:33.067 xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data:1  Failed to load resource: the server responded with a status of 500 ()
+22:10:42.615 index-BoPtDY2s.js:63  GET https://xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data 500 (Internal Server Error)
+(anonymous) @ index-BoPtDY2s.js:63
+(anonymous) @ index-BoPtDY2s.js:63
+await in (anonymous)
+(anonymous) @ index-BoPtDY2s.js:41
+(anonymous) @ index-BoPtDY2s.js:41
+(anonymous) @ index-BoPtDY2s.js:41
+de @ index-BoPtDY2s.js:41
+invoke @ index-BoPtDY2s.js:41
+_ @ index-BoPtDY2s.js:80
+setInterval
+(anonymous) @ index-BoPtDY2s.js:80
+Lu @ index-BoPtDY2s.js:40
+jo @ index-BoPtDY2s.js:40
+(anonymous) @ index-BoPtDY2s.js:40
+Q @ index-BoPtDY2s.js:25
+Ie @ index-BoPtDY2s.js:25
+22:10:42.677 index-BoPtDY2s.js:63 Fetch failed loading: GET "https://xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data".
+(anonymous) @ index-BoPtDY2s.js:63
+(anonymous) @ index-BoPtDY2s.js:63
+await in (anonymous)
+(anonymous) @ index-BoPtDY2s.js:41
+(anonymous) @ index-BoPtDY2s.js:41
+(anonymous) @ index-BoPtDY2s.js:41
+de @ index-BoPtDY2s.js:41
+invoke @ index-BoPtDY2s.js:41
+_ @ index-BoPtDY2s.js:80
+setInterval
+(anonymous) @ index-BoPtDY2s.js:80
+Lu @ index-BoPtDY2s.js:40
+jo @ index-BoPtDY2s.js:40
+(anonymous) @ index-BoPtDY2s.js:40
+Q @ index-BoPtDY2s.js:25
+Ie @ index-BoPtDY2s.js:25
+22:10:43.236 index-BoPtDY2s.js:80 Fetch finished loading: GET "https://xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data?wallet=0x3d48e2ea68bdadaf3dd02fd8dcbb0a01c39c4133".
+_ @ index-BoPtDY2s.js:80
+setInterval
+(anonymous) @ index-BoPtDY2s.js:80
+Lu @ index-BoPtDY2s.js:40
+jo @ index-BoPtDY2s.js:40
+(anonymous) @ index-BoPtDY2s.js:40
+Q @ index-BoPtDY2s.js:25
+Ie @ index-BoPtDY2s.js:25
+22:10:52.603 index-BoPtDY2s.js:63  GET https://xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data 500 (Internal Server Error)
+(anonymous) @ index-BoPtDY2s.js:63
+(anonymous) @ index-BoPtDY2s.js:63
+await in (anonymous)
+(anonymous) @ index-BoPtDY2s.js:41
+(anonymous) @ index-BoPtDY2s.js:41
+(anonymous) @ index-BoPtDY2s.js:41
+de @ index-BoPtDY2s.js:41
+invoke @ index-BoPtDY2s.js:41
+_ @ index-BoPtDY2s.js:80
+22:10:52.667 index-BoPtDY2s.js:63 Fetch failed loading: GET "https://xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data".
+(anonymous) @ index-BoPtDY2s.js:63
+(anonymous) @ index-BoPtDY2s.js:63
+await in (anonymous)
+(anonymous) @ index-BoPtDY2s.js:41
+(anonymous) @ index-BoPtDY2s.js:41
+(anonymous) @ index-BoPtDY2s.js:41
+de @ index-BoPtDY2s.js:41
+invoke @ index-BoPtDY2s.js:41
+_ @ index-BoPtDY2s.js:80
+22:10:53.307 index-BoPtDY2s.js:80 Fetch finished loading: GET "https://xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data?wallet=0x3d48e2ea68bdadaf3dd02fd8dcbb0a01c39c4133".
+_ @ index-BoPtDY2s.js:80

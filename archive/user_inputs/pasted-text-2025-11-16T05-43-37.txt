@@ -1,0 +1,220 @@
+21:42:32.047 (index):1 Access to fetch at 'https://xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data' from origin 'https://2rhchakyuu0f.space.minimax.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: It does not have HTTP ok status.
+21:42:32.047 xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data:1  Failed to load resource: net::ERR_FAILED
+21:42:32.047 installHook.js:1 Error loading dashboard: FunctionsFetchError: Failed to send a request to the Edge Function
+    at index-TkVHNECG.js:41:282266
+overrideMethod @ installHook.js:1
+await in overrideMethod
+(anonymous) @ index-TkVHNECG.js:80
+Lu @ index-TkVHNECG.js:40
+jo @ index-TkVHNECG.js:40
+(anonymous) @ index-TkVHNECG.js:40
+Q @ index-TkVHNECG.js:25
+Ie @ index-TkVHNECG.js:25
+21:42:42.070 (index):1 Access to fetch at 'https://xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data' from origin 'https://2rhchakyuu0f.space.minimax.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: It does not have HTTP ok status.
+21:42:42.070 xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data:1  Failed to load resource: net::ERR_FAILED
+21:42:42.070 installHook.js:1 Error loading dashboard: FunctionsFetchError: Failed to send a request to the Edge Function
+    at index-TkVHNECG.js:41:282266
+overrideMethod @ installHook.js:1
+setInterval
+(anonymous) @ index-TkVHNECG.js:80
+Lu @ index-TkVHNECG.js:40
+jo @ index-TkVHNECG.js:40
+(anonymous) @ index-TkVHNECG.js:40
+Q @ index-TkVHNECG.js:25
+Ie @ index-TkVHNECG.js:25
+21:42:52.242 (index):1 Access to fetch at 'https://xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data' from origin 'https://2rhchakyuu0f.space.minimax.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: It does not have HTTP ok status.
+21:42:52.242 xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data:1  Failed to load resource: net::ERR_FAILED
+21:42:52.242 installHook.js:1 Error loading dashboard: FunctionsFetchError: Failed to send a request to the Edge Function
+    at index-TkVHNECG.js:41:282266
+overrideMethod @ installHook.js:1
+setInterval
+(anonymous) @ index-TkVHNECG.js:80
+Lu @ index-TkVHNECG.js:40
+jo @ index-TkVHNECG.js:40
+(anonymous) @ index-TkVHNECG.js:40
+Q @ index-TkVHNECG.js:25
+Ie @ index-TkVHNECG.js:25
+21:42:56.030 index-TkVHNECG.js:80 Sending to Edge Function: Object
+21:42:57.915 (index):1 Access to fetch at 'https://xdhlobkjomilnwjhoucx.supabase.co/functions/v1/generate-card' from origin 'https://2rhchakyuu0f.space.minimax.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+21:42:57.916 xdhlobkjomilnwjhoucx.supabase.co/functions/v1/generate-card:1  Failed to load resource: net::ERR_FAILED
+21:42:57.916 index-TkVHNECG.js:80 Edge Function response: Object
+21:42:57.916 installHook.js:1 Edge Function error details: FunctionsFetchError: Failed to send a request to the Edge Function
+    at index-TkVHNECG.js:41:282266
+overrideMethod @ installHook.js:1
+await in overrideMethod
+eA @ index-TkVHNECG.js:37
+nA @ index-TkVHNECG.js:37
+rA @ index-TkVHNECG.js:37
+S0 @ index-TkVHNECG.js:37
+_0 @ index-TkVHNECG.js:37
+(anonymous) @ index-TkVHNECG.js:37
+ep @ index-TkVHNECG.js:40
+Ig @ index-TkVHNECG.js:37
+Xh @ index-TkVHNECG.js:37
+Bh @ index-TkVHNECG.js:37
+vA @ index-TkVHNECG.js:37
+21:42:57.916 installHook.js:1 Purchase error: FunctionsFetchError: Failed to send a request to the Edge Function
+    at index-TkVHNECG.js:41:282266
+overrideMethod @ installHook.js:1
+await in overrideMethod
+eA @ index-TkVHNECG.js:37
+nA @ index-TkVHNECG.js:37
+rA @ index-TkVHNECG.js:37
+S0 @ index-TkVHNECG.js:37
+_0 @ index-TkVHNECG.js:37
+(anonymous) @ index-TkVHNECG.js:37
+ep @ index-TkVHNECG.js:40
+Ig @ index-TkVHNECG.js:37
+Xh @ index-TkVHNECG.js:37
+Bh @ index-TkVHNECG.js:37
+vA @ index-TkVHNECG.js:37
+21:43:02.066 (index):1 Access to fetch at 'https://xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data' from origin 'https://2rhchakyuu0f.space.minimax.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: It does not have HTTP ok status.
+21:43:02.066 xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data:1  Failed to load resource: net::ERR_FAILED
+21:43:02.066 installHook.js:1 Error loading dashboard: FunctionsFetchError: Failed to send a request to the Edge Function
+    at index-TkVHNECG.js:41:282266
+overrideMethod @ installHook.js:1
+setInterval
+(anonymous) @ index-TkVHNECG.js:80
+Lu @ index-TkVHNECG.js:40
+jo @ index-TkVHNECG.js:40
+(anonymous) @ index-TkVHNECG.js:40
+Q @ index-TkVHNECG.js:25
+Ie @ index-TkVHNECG.js:25
+21:43:12.036 (index):1 Access to fetch at 'https://xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data' from origin 'https://2rhchakyuu0f.space.minimax.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: It does not have HTTP ok status.
+21:43:12.036 index-TkVHNECG.js:63  POST https://xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data net::ERR_FAILED
+(anonymous) @ index-TkVHNECG.js:63
+(anonymous) @ index-TkVHNECG.js:63
+await in (anonymous)
+(anonymous) @ index-TkVHNECG.js:41
+(anonymous) @ index-TkVHNECG.js:41
+(anonymous) @ index-TkVHNECG.js:41
+de @ index-TkVHNECG.js:41
+invoke @ index-TkVHNECG.js:41
+_ @ index-TkVHNECG.js:80
+setInterval
+(anonymous) @ index-TkVHNECG.js:80
+Lu @ index-TkVHNECG.js:40
+jo @ index-TkVHNECG.js:40
+(anonymous) @ index-TkVHNECG.js:40
+Q @ index-TkVHNECG.js:25
+Ie @ index-TkVHNECG.js:25
+21:43:12.037 installHook.js:1 Error loading dashboard: FunctionsFetchError: Failed to send a request to the Edge Function
+    at index-TkVHNECG.js:41:282266
+overrideMethod @ installHook.js:1
+_ @ index-TkVHNECG.js:80
+setInterval
+(anonymous) @ index-TkVHNECG.js:80
+Lu @ index-TkVHNECG.js:40
+jo @ index-TkVHNECG.js:40
+(anonymous) @ index-TkVHNECG.js:40
+Q @ index-TkVHNECG.js:25
+Ie @ index-TkVHNECG.js:25
+21:43:12.102 index-TkVHNECG.js:63 Fetch failed loading: POST "https://xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data".
+(anonymous) @ index-TkVHNECG.js:63
+(anonymous) @ index-TkVHNECG.js:63
+await in (anonymous)
+(anonymous) @ index-TkVHNECG.js:41
+(anonymous) @ index-TkVHNECG.js:41
+(anonymous) @ index-TkVHNECG.js:41
+de @ index-TkVHNECG.js:41
+invoke @ index-TkVHNECG.js:41
+_ @ index-TkVHNECG.js:80
+setInterval
+(anonymous) @ index-TkVHNECG.js:80
+Lu @ index-TkVHNECG.js:40
+jo @ index-TkVHNECG.js:40
+(anonymous) @ index-TkVHNECG.js:40
+Q @ index-TkVHNECG.js:25
+Ie @ index-TkVHNECG.js:25
+21:43:22.117 index-TkVHNECG.js:63 Fetch failed loading: POST "https://xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data".
+(anonymous) @ index-TkVHNECG.js:63
+(anonymous) @ index-TkVHNECG.js:63
+await in (anonymous)
+(anonymous) @ index-TkVHNECG.js:41
+(anonymous) @ index-TkVHNECG.js:41
+(anonymous) @ index-TkVHNECG.js:41
+de @ index-TkVHNECG.js:41
+invoke @ index-TkVHNECG.js:41
+_ @ index-TkVHNECG.js:80
+setInterval
+(anonymous) @ index-TkVHNECG.js:80
+Lu @ index-TkVHNECG.js:40
+jo @ index-TkVHNECG.js:40
+(anonymous) @ index-TkVHNECG.js:40
+Q @ index-TkVHNECG.js:25
+Ie @ index-TkVHNECG.js:25
+21:43:22.117 (index):1 Access to fetch at 'https://xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data' from origin 'https://2rhchakyuu0f.space.minimax.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: It does not have HTTP ok status.
+21:43:22.117 index-TkVHNECG.js:63  POST https://xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data net::ERR_FAILED
+(anonymous) @ index-TkVHNECG.js:63
+(anonymous) @ index-TkVHNECG.js:63
+await in (anonymous)
+(anonymous) @ index-TkVHNECG.js:41
+(anonymous) @ index-TkVHNECG.js:41
+(anonymous) @ index-TkVHNECG.js:41
+de @ index-TkVHNECG.js:41
+invoke @ index-TkVHNECG.js:41
+_ @ index-TkVHNECG.js:80
+setInterval
+(anonymous) @ index-TkVHNECG.js:80
+Lu @ index-TkVHNECG.js:40
+jo @ index-TkVHNECG.js:40
+(anonymous) @ index-TkVHNECG.js:40
+Q @ index-TkVHNECG.js:25
+Ie @ index-TkVHNECG.js:25
+21:43:22.117 installHook.js:1 Error loading dashboard: FunctionsFetchError: Failed to send a request to the Edge Function
+    at index-TkVHNECG.js:41:282266
+overrideMethod @ installHook.js:1
+_ @ index-TkVHNECG.js:80
+setInterval
+(anonymous) @ index-TkVHNECG.js:80
+Lu @ index-TkVHNECG.js:40
+jo @ index-TkVHNECG.js:40
+(anonymous) @ index-TkVHNECG.js:40
+Q @ index-TkVHNECG.js:25
+Ie @ index-TkVHNECG.js:25
+21:43:32.195 (index):1 Access to fetch at 'https://xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data' from origin 'https://2rhchakyuu0f.space.minimax.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: It does not have HTTP ok status.
+21:43:32.195 index-TkVHNECG.js:63  POST https://xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data net::ERR_FAILED
+(anonymous) @ index-TkVHNECG.js:63
+(anonymous) @ index-TkVHNECG.js:63
+await in (anonymous)
+(anonymous) @ index-TkVHNECG.js:41
+(anonymous) @ index-TkVHNECG.js:41
+(anonymous) @ index-TkVHNECG.js:41
+de @ index-TkVHNECG.js:41
+invoke @ index-TkVHNECG.js:41
+_ @ index-TkVHNECG.js:80
+setInterval
+(anonymous) @ index-TkVHNECG.js:80
+Lu @ index-TkVHNECG.js:40
+jo @ index-TkVHNECG.js:40
+(anonymous) @ index-TkVHNECG.js:40
+Q @ index-TkVHNECG.js:25
+Ie @ index-TkVHNECG.js:25
+21:43:32.196 index-TkVHNECG.js:63 Fetch failed loading: POST "https://xdhlobkjomilnwjhoucx.supabase.co/functions/v1/get-dashboard-data".
+(anonymous) @ index-TkVHNECG.js:63
+(anonymous) @ index-TkVHNECG.js:63
+await in (anonymous)
+(anonymous) @ index-TkVHNECG.js:41
+(anonymous) @ index-TkVHNECG.js:41
+(anonymous) @ index-TkVHNECG.js:41
+de @ index-TkVHNECG.js:41
+invoke @ index-TkVHNECG.js:41
+_ @ index-TkVHNECG.js:80
+setInterval
+(anonymous) @ index-TkVHNECG.js:80
+Lu @ index-TkVHNECG.js:40
+jo @ index-TkVHNECG.js:40
+(anonymous) @ index-TkVHNECG.js:40
+Q @ index-TkVHNECG.js:25
+Ie @ index-TkVHNECG.js:25
+21:43:32.196 installHook.js:1 Error loading dashboard: FunctionsFetchError: Failed to send a request to the Edge Function
+    at index-TkVHNECG.js:41:282266
+overrideMethod @ installHook.js:1
+_ @ index-TkVHNECG.js:80
+setInterval
+(anonymous) @ index-TkVHNECG.js:80
+Lu @ index-TkVHNECG.js:40
+jo @ index-TkVHNECG.js:40
+(anonymous) @ index-TkVHNECG.js:40
+Q @ index-TkVHNECG.js:25
+Ie @ index-TkVHNECG.js:25

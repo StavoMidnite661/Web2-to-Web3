@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual Card Dashboard</title>
+    <script src="https://js.stripe.com/v3/"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f8fafc;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .card-header {
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 16px;
+            margin-bottom: 16px;
+        }
+        .card-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1e293b;
+            margin: 0;
+        }
+        .card-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .detail-group {
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+        .detail-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        .detail-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e293b;
+            font-family: 'Monaco', 'Menlo', monospace;
+        }
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+        .status-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-right: 12px;
+        }
+        .button:hover {
+            background: #2563eb;
+        }
+        .button-secondary {
+            background: #64748b;
+        }
+        .button-secondary:hover {
+            background: #475569;
+        }
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+        .alert-success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+        .alert-error {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+        .wallet-info {
+            font-family: monospace;
+            font-size: 14px;
+            background: #f1f5f9;
+            padding: 8px 12px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="card-header">
+            <h1 class="card-title">🚀 Web3-to-Web2 Bridge</h1>
+            <p style="color: #64748b; margin: 8px 0 0 0;">Virtual Card Dashboard</p>
+        </div>
+
+        <div id="connectionStatus" class="alert alert-success">
+            ✅ Connected to wallet: <span id="walletAddress" class="wallet-info"></span>
+        </div>
+
+        <div class="card-details">
+            <div class="detail-group">
+                <div class="detail-label">Total Cards</div>
+                <div class="detail-value" id="totalCards">0</div>
+            </div>
+            <div class="detail-group">
+                <div class="detail-label">Total Value</div>
+                <div class="detail-value" id="totalValue">$0.00</div>
+            </div>
+        </div>
+
+        <div style="margin-top: 24px;">
+            <button class="button" onclick="refreshCards()">Refresh Cards</button>
+            <button class="button button-secondary" onclick="connectWallet()">Connect Wallet</button>
+        </div>
+    </div>
+
+    <div id="cardsContainer"></div>
+
+    <script>
+        // Your existing wallet connection code from App.tsx
+        let currentAccount = null;
+        let provider = null;
+        let contract = null;
+
+        // Virtual cards storage (in production, this would come from your database)
+        let virtualCards = [];
+
+        // Initialize the dashboard
+        async function init() {
+            try {
+                if (typeof window.ethereum !== 'undefined') {
+                    await connectWallet();
+                    await loadVirtualCards();
+                } else {
+                    showError('MetaMask is not installed. Please install MetaMask to continue.');
+                }
+            } catch (error) {
+                showError('Failed to initialize: ' + error.message);
+            }
+        }
+
+        async function connectWallet() {
+            try {
+                if (!window.ethereum) {
+                    throw new Error('MetaMask is required');
+                }
+
+                // Request account access
+                const accounts = await window.ethereum.request({
+                    method: 'eth_requestAccounts'
+                });
+
+                if (accounts.length === 0) {
+                    throw new Error('No accounts found');
+                }
+
+                currentAccount = accounts[0];
+                
+                // Update UI
+                document.getElementById('walletAddress').textContent = 
+                    `${currentAccount.slice(0, 6)}...${currentAccount.slice(-4)}`;
+                
+                // Initialize provider and contract (copy your existing code)
+                provider = new ethers.BrowserProvider(window.ethereum);
+                await provider.send('eth_requestAccounts', []);
+                const signer = await provider.getSigner();
+                
+                // Your contract initialization code here...
+                const contractAddress = '0x0989794a018c76db9244578dc3154e3a5d8154ff';
+                const abi = [
+                    // Add your contract ABI here
+                    "function purchaseCard() public payable",
+                    "function purchaseCardWithSovr(uint256 amount) public",
+                    "event CardGenerationRequest(address user, uint256 amount, string txHash, uint256 timestamp, uint256 nonce, string currency)"
+                ];
+                
+                contract = new ethers.Contract(contractAddress, abi, signer);
+
+                showSuccess('Wallet connected successfully!');
+                
+            } catch (error) {
+                showError('Failed to connect wallet: ' + error.message);
+            }
+        }
+
+        async function loadVirtualCards() {
+            // In production, this would fetch from your backend/database
+            // For demo purposes, we'll show sample cards
+            virtualCards = [
+                {
+                    id: 'card_123',
+                    cardholderId: 'ich_123',
+                    walletAddress: currentAccount,
+                    blockchainTxHash: '0x123...abc',
+                    amountUSD: 25.00,
+                    currency: 'usdSOVR',
+                    status: 'active',
+                    createdAt: new Date().toISOString(),
+                    cardLast4: '4242',
+                    cardBrand: 'visa'
+                }
+            ];
+            
+            updateUI();
+        }
+
+        function updateUI() {
+            const cardsContainer = document.getElementById('cardsContainer');
+            const totalCardsElement = document.getElementById('totalCards');
+            const totalValueElement = document.getElementById('totalValue');
+
+            // Update summary
+            totalCardsElement.textContent = virtualCards.length;
+            const totalValue = virtualCards.reduce((sum, card) => sum + card.amountUSD, 0);
+            totalValueElement.textContent = `$${totalValue.toFixed(2)}`;
+
+            // Update cards display
+            cardsContainer.innerHTML = '';
+            
+            virtualCards.forEach(card => {
+                const cardElement = createCardElement(card);
+                cardsContainer.appendChild(cardElement);
+            });
+        }
+
+        function createCardElement(card) {
+            const cardDiv = document.createElement('div');
+            cardDiv.className = 'card';
+            cardDiv.innerHTML = `
+                <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 16px;">
+                    <div>
+                        <h3 style="margin: 0; font-size: 18px; font-weight: 600; color: #1e293b;">
+                            Virtual Card ****${card.cardLast4}
+                        </h3>
+                        <span class="status status-${card.status}">${card.status}</span>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 24px; font-weight: 600; color: #1e293b;">
+                            $${card.amountUSD.toFixed(2)}
+                        </div>
+                        <div style="font-size: 12px; color: #64748b;">
+                            ${card.currency}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-details">
+                    <div class="detail-group">
+                        <div class="detail-label">Card Number</div>
+                        <div class="detail-value">****${card.cardLast4}</div>
+                    </div>
+                    <div class="detail-group">
+                        <div class="detail-label">Brand</div>
+                        <div class="detail-value">${card.cardBrand.toUpperCase()}</div>
+                    </div>
+                    <div class="detail-group">
+                        <div class="detail-label">Created</div>
+                        <div class="detail-value">${new Date(card.createdAt).toLocaleDateString()}</div>
+                    </div>
+                    <div class="detail-group">
+                        <div class="detail-label">Transaction</div>
+                        <div class="detail-value" style="font-size: 14px;">
+                            ${card.blockchainTxHash.slice(0, 8)}...${card.blockchainTxHash.slice(-6)}
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 16px;">
+                    <button class="button" onclick="viewCardDetails('${card.id}')">
+                        View Details
+                    </button>
+                    <button class="button button-secondary" onclick="copyCardNumber('${card.cardLast4}')">
+                        Copy Card Number
+                    </button>
+                </div>
+            `;
+            return cardDiv;
+        }
+
+        function refreshCards() {
+            loadVirtualCards();
+            showSuccess('Cards refreshed!');
+        }
+
+        function viewCardDetails(cardId) {
+            // In production, this would fetch detailed card information
+            alert(`Card details for ${cardId} would be shown here.\n\nIn production, this would display:\n- Full card number\n- CVV\n- Expiry date\n- Spending limits\n- Transaction history`);
+        }
+
+        function copyCardNumber(cardLast4) {
+            navigator.clipboard.writeText(`****${cardLast4}`);
+            showSuccess(`Card number copied to clipboard!`);
+        }
+
+        function showSuccess(message) {
+            const statusDiv = document.getElementById('connectionStatus');
+            statusDiv.className = 'alert alert-success';
+            statusDiv.innerHTML = `✅ ${message}`;
+        }
+
+        function showError(message) {
+            const statusDiv = document.getElementById('connectionStatus');
+            statusDiv.className = 'alert alert-error';
+            statusDiv.innerHTML = `❌ ${message}`;
+        }
+
+        // Listen for account changes
+        if (window.ethereum) {
+            window.ethereum.on('accountsChanged', (accounts) => {
+                if (accounts.length === 0) {
+                    showError('Please connect to MetaMask.');
+                } else {
+                    currentAccount = accounts[0];
+                    document.getElementById('walletAddress').textContent = 
+                        `${currentAccount.slice(0, 6)}...${currentAccount.slice(-4)}`;
+                    loadVirtualCards();
+                }
+            });
+        }
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>

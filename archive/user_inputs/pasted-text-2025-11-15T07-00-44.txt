@@ -1,0 +1,219 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/v4.9.5/contracts/token/ERC20/ERC20.sol";
+import "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/v4.9.5/contracts/access/Ownable.sol";
+import "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/v4.9.5/contracts/security/Pausable.sol";
+import "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/v4.9.5/contracts/security/ReentrancyGuard.sol";
+import "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/v4.9.5/contracts/token/ERC20/extensions/ERC20Permit.sol";
+
+/**
+ * @title USDStablecoinSOVR
+ * @dev USD-pegged stablecoin optimized for commerce transactions
+ * Maintains 1:1 USD value through algorithmic mechanisms (placeholder)
+ */
+contract USDStablecoinSOVR is ERC20, Ownable, Pausable, ReentrancyGuard, ERC20Permit {
+    // Minimum/maximum amounts per transaction
+    uint256 public constant MIN_TX_AMOUNT = 0.01e18;       // $0.01 minimum
+    uint256 public constant MAX_TX_AMOUNT = 1_000_000e18;  // $1M maximum per transaction
+
+    // Merchant and commerce-specific variables
+    mapping(address => bool) public authorizedMerchants;
+    mapping(address => uint256) public merchantLimits; // daily limit placeholder (not enforced in this version)
+
+    // Events for commerce tracking
+    event CommerceTransaction(address indexed from, address indexed to, uint256 amount, string description);
+    event MerchantAuthorized(address indexed merchant, uint256 dailyLimit);
+    event MerchantRevoked(address indexed merchant);
+    event CommerceFeeUpdated(uint256 newFeeBps);
+
+    // Commerce fee (basis points) - 25 bps = 0.25%
+    uint256 public commerceFeeBps = 25;
+    uint256 private constant FEE_DENOMINATOR = 10_000;
+
+    // Treasury address for fees
+    address public treasury;
+
+    modifier validAmount(uint256 amount) {
+        require(amount >= MIN_TX_AMOUNT, "Amount below minimum");
+        require(amount <= MAX_TX_AMOUNT, "Amount exceeds maximum");
+        _;
+    }
+
+    constructor(
+        string memory _name,
+        string memory _symbol
+    )
+        ERC20(_name, _symbol)
+        ERC20Permit(_name)
+    {
+        treasury = msg.sender;
+        // Mint initial supply to treasury for liquidity
+        _mint(msg.sender, 1_000_000e18); // 1M initial supply
+    }
+
+    /**
+     * @dev Mint stablecoins (only owner). In production, minting would be governed by protocol logic.
+     */
+    function mint(address to, uint256 amount)
+        external
+        onlyOwner
+        validAmount(amount)
+    {
+        _mint(to, amount);
+    }
+
+    /**
+     * @dev Burn stablecoins
+     */
+    function burn(uint256 amount)
+        external
+        validAmount(amount)
+    {
+        _burn(msg.sender, amount);
+    }
+
+    /**
+     * @dev Commerce-friendly transfer with optional description.
+     * Applies merchant fee if recipient is an authorized merchant.
+     */
+    function transferWithDescription(
+        address to,
+        uint256 amount,
+        string calldata description
+    )
+        external
+        nonReentrant
+        validAmount(amount)
+        returns (bool)
+    {
+        _transferWithFee(_msgSender(), to, amount);
+        emit CommerceTransaction(_msgSender(), to, amount, description);
+        return true;
+    }
+
+    /**
+     * @dev Standard ERC20 transfer with commerce checks and merchant fee support.
+     */
+    function transfer(address to, uint256 amount)
+        public
+        override
+        validAmount(amount)
+        returns (bool)
+    {
+        _transferWithFee(_msgSender(), to, amount);
+        return true;
+    }
+
+    /**
+     * @dev TransferFrom with commerce checks and merchant fee support.
+     */
+    function transferFrom(
+        address from,
+        address to,
+        uint256 amount
+    )
+        public
+        override
+        validAmount(amount)
+        returns (bool)
+    {
+        _spendAllowance(from, _msgSender(), amount);
+        _transferWithFee(from, to, amount);
+        return true;
+    }
+
+    /**
+     * @dev Authorize merchant for commerce transactions (owner only)
+     */
+    function authorizeMerchant(address merchant, uint256 dailyLimit)
+        external
+        onlyOwner
+    {
+        require(merchant != address(0), "Invalid merchant");
+        authorizedMerchants[merchant] = true;
+        merchantLimits[merchant] = dailyLimit;
+        emit MerchantAuthorized(merchant, dailyLimit);
+    }
+
+    /**
+     * @dev Revoke merchant authorization (owner only)
+     */
+    function revokeMerchant(address merchant)
+        external
+        onlyOwner
+    {
+        authorizedMerchants[merchant] = false;
+        merchantLimits[merchant] = 0;
+        emit MerchantRevoked(merchant);
+    }
+
+    /**
+     * @dev Update commerce fee (owner only). Max 1%.
+     */
+    function updateCommerceFee(uint256 newFeeBps)
+        external
+        onlyOwner
+    {
+        require(newFeeBps <= 100, "Fee too high"); // Max 1% fee
+        commerceFeeBps = newFeeBps;
+        emit CommerceFeeUpdated(newFeeBps);
+    }
+
+    /**
+     * @dev Update treasury address (owner only)
+     */
+    function updateTreasury(address newTreasury)
+        external
+        onlyOwner
+    {
+        require(newTreasury != address(0), "Invalid treasury address");
+        treasury = newTreasury;
+    }
+
+    /**
+     * @dev Emergency pause all transfers/mint/burn
+     */
+    function pause() external onlyOwner {
+        _pause();
+    }
+
+    /**
+     * @dev Unpause transfers
+     */
+    function unpause() external onlyOwner {
+        _unpause();
+    }
+
+    /**
+     * @dev Internal transfer that applies merchant fee when recipient is authorized.
+     */
+    function _transferWithFee(address from, address to, uint256 amount) internal {
+        if (authorizedMerchants[to] && commerceFeeBps > 0) {
+            uint256 fee = (amount * commerceFeeBps) / FEE_DENOMINATOR;
+            uint256 sendAmount = amount - fee;
+            if (fee > 0) {
+                _transfer(from, treasury, fee);
+            }
+            _transfer(from, to, sendAmount);
+        } else {
+            _transfer(from, to, amount);
+        }
+    }
+
+    /**
+     * @dev Pause all token movements when paused. Applies to transfer, mint, and burn.
+     */
+    function _beforeTokenTransfer(
+        address from,
+        address to,
+        uint256 amount
+    )
+        internal
+        virtual
+        override
+        whenNotPaused
+    {
+        super._beforeTokenTransfer(from, to, amount);
+    }
+}

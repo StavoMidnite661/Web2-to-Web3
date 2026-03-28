@@ -1,0 +1,212 @@
+Looking at your contract code, I can identify several potential issues causing the deployment failure:
+
+## Main Issues:
+
+### 1. **OpenZeppelin Version Incompatibility**
+Your contract uses `pragma solidity ^0.8.20` but imports OpenZeppelin v4.9.5, which was designed for Solidity 0.8.0-0.8.19. This version mismatch can cause compilation issues.
+
+### 2. **_beforeTokenTransfer is Deprecated**
+In OpenZeppelin 5.0+, `_beforeTokenTransfer` has been replaced with `_update`. Your override won't work with newer compiler versions.
+
+## Fixed Contract:
+
+Here's the corrected version:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
+import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Pausable.sol";
+import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol";
+
+/**
+ * @title USDStablecoinSOVR
+ * @dev USD-pegged stablecoin optimized for commerce transactions
+ */
+contract USDStablecoinSOVR is ERC20, Ownable, ERC20Pausable, ReentrancyGuard, ERC20Permit {
+    // Constants
+    uint256 public constant MIN_TX_AMOUNT = 0.01e18;
+    uint256 public constant MAX_TX_AMOUNT = 1_000_000e18;
+
+    // Merchant mappings
+    mapping(address => bool) public authorizedMerchants;
+    mapping(address => uint256) public merchantLimits;
+
+    // Events
+    event CommerceTransaction(address indexed from, address indexed to, uint256 amount, string description);
+    event MerchantAuthorized(address indexed merchant, uint256 dailyLimit);
+    event MerchantRevoked(address indexed merchant);
+    event CommerceFeeUpdated(uint256 newFeeBps);
+
+    // State variables
+    uint256 public commerceFeeBps = 25;
+    uint256 private constant FEE_DENOMINATOR = 10_000;
+    address public treasury;
+
+    modifier validAmount(uint256 amount) {
+        require(amount >= MIN_TX_AMOUNT, "Amount below minimum");
+        require(amount <= MAX_TX_AMOUNT, "Amount exceeds maximum");
+        _;
+    }
+
+    constructor(
+        string memory _name,
+        string memory _symbol
+    )
+        ERC20(_name, _symbol)
+        ERC20Permit(_name)
+        Ownable(msg.sender)  // Explicitly pass initial owner
+    {
+        treasury = msg.sender;
+        _mint(msg.sender, 1_000_000e18);
+    }
+
+    function mint(address to, uint256 amount)
+        external
+        onlyOwner
+        validAmount(amount)
+    {
+        _mint(to, amount);
+    }
+
+    function burn(uint256 amount)
+        external
+        validAmount(amount)
+    {
+        _burn(msg.sender, amount);
+    }
+
+    function transferWithDescription(
+        address to,
+        uint256 amount,
+        string calldata description
+    )
+        external
+        nonReentrant
+        validAmount(amount)
+        returns (bool)
+    {
+        _transferWithFee(_msgSender(), to, amount);
+        emit CommerceTransaction(_msgSender(), to, amount, description);
+        return true;
+    }
+
+    function transfer(address to, uint256 amount)
+        public
+        override
+        validAmount(amount)
+        returns (bool)
+    {
+        _transferWithFee(_msgSender(), to, amount);
+        return true;
+    }
+
+    function transferFrom(
+        address from,
+        address to,
+        uint256 amount
+    )
+        public
+        override
+        validAmount(amount)
+        returns (bool)
+    {
+        address spender = _msgSender();
+        _spendAllowance(from, spender, amount);
+        _transferWithFee(from, to, amount);
+        return true;
+    }
+
+    function authorizeMerchant(address merchant, uint256 dailyLimit)
+        external
+        onlyOwner
+    {
+        require(merchant != address(0), "Invalid merchant");
+        authorizedMerchants[merchant] = true;
+        merchantLimits[merchant] = dailyLimit;
+        emit MerchantAuthorized(merchant, dailyLimit);
+    }
+
+    function revokeMerchant(address merchant)
+        external
+        onlyOwner
+    {
+        authorizedMerchants[merchant] = false;
+        merchantLimits[merchant] = 0;
+        emit MerchantRevoked(merchant);
+    }
+
+    function updateCommerceFee(uint256 newFeeBps)
+        external
+        onlyOwner
+    {
+        require(newFeeBps <= 100, "Fee too high");
+        commerceFeeBps = newFeeBps;
+        emit CommerceFeeUpdated(newFeeBps);
+    }
+
+    function updateTreasury(address newTreasury)
+        external
+        onlyOwner
+    {
+        require(newTreasury != address(0), "Invalid treasury address");
+        treasury = newTreasury;
+    }
+
+    function pause() external onlyOwner {
+        _pause();
+    }
+
+    function unpause() external onlyOwner {
+        _unpause();
+    }
+
+    function _transferWithFee(address from, address to, uint256 amount) internal {
+        if (authorizedMerchants[to] && commerceFeeBps > 0) {
+            uint256 fee = (amount * commerceFeeBps) / FEE_DENOMINATOR;
+            uint256 sendAmount = amount - fee;
+            if (fee > 0) {
+                super._transfer(from, treasury, fee);
+            }
+            super._transfer(from, to, sendAmount);
+        } else {
+            super._transfer(from, to, amount);
+        }
+    }
+
+    // Override required by Solidity for ERC20Pausable
+    function _update(
+        address from,
+        address to,
+        uint256 amount
+    ) internal override(ERC20, ERC20Pausable) {
+        super._update(from, to, amount);
+    }
+}
+```
+
+## Key Changes:
+
+1. **Use ERC20Pausable** instead of manually integrating Pausable
+2. **Override `_update`** instead of `_beforeTokenTransfer` (OpenZeppelin 5.0+ pattern)
+3. **Explicit Ownable constructor** parameter
+4. **Use `super._transfer`** in `_transferWithFee` to avoid conflicts
+
+## Deployment Tips:
+
+1. Use proper imports if deploying via Remix:
+   ```solidity
+   import "@openzeppelin/contracts@5.0.0/token/ERC20/ERC20.sol";
+   ```
+
+2. Or for Hardhat/Foundry, ensure you have the latest OpenZeppelin:
+   ```bash
+   npm install @openzeppelin/contracts
+   ```
+
+3. Deploy with sufficient gas limit (3-5M gas should be enough)
+
+This should resolve your deployment issues!

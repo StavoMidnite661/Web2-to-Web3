@@ -1,0 +1,494 @@
+Full test script (curl + optional DB verification)
+Below is a ready-to-run bash script that will:
+
+Call your Edge Function /functions/v1/generate-card as the service_role (admin) and as an authenticated user (USER_JWT).
+Print HTTP status, headers, and response body for each call.
+Optionally verify DB rows were created by querying the REST admin endpoint (requires SERVICE_ROLE_KEY). This uses the built-in REST endpoint (/rest/v1) to check public.virtual_cards and public.transactions for rows created in the last 5 minutes.
+Instructions:
+
+Save the script to a file, e.g., test_generate_card.sh
+Make it executable: chmod +x test_generate_card.sh
+Edit the top of the script and set PROJECT_URL, SERVICE_ROLE_KEY, USER_JWT, and optionally USER_EMAIL to match your environment.
+Run it locally: ./test_generate_card.sh
+Script:
+
+#!/usr/bin/env bash
+
+set
+ -euo pipefail
+# ====== Edit these values before running ======
+
+PROJECT_URL=
+"https://xdhlobkjomilnwjhoucx.supabase.co"
+
+SERVICE_ROLE_KEY=
+"REPLACE_WITH_SERVICE_ROLE_KEY"
+
+USER_JWT=
+"REPLACE_WITH_USER_JWT"
+
+# Optional: user identifier to help locate DB rows (e.g., user_id or wallet address present in payload)
+
+IDENTIFIER=
+"test-run-
+$(date +%s)
+"
+
+# =============================================
+
+FUNC_PATH=
+"/functions/v1/generate-card"
+
+# Example payload — adjust fields to match your function contract
+
+PAYLOAD=$(cat <<
+JSON
+{
+  "user_id": "${IDENTIFIER}",
+  "wallet_address": "0xTEST${IDENTIFIER}",
+  "card_type": "virtual",
+  "metadata": { "note": "automated test ${IDENTIFIER}" }
+}
+JSON
+
+)
+echo
+ 
+"Starting automated tests for generate-card"
+
+echo
+
+# Helper to print divider
+
+div
+() { 
+echo
+; 
+echo
+ 
+"--------------------------------------------------"
+; 
+echo
+; }
+# 1) Call as service_role
+
+div
+echo
+ 
+"1) Calling Edge Function as service_role (admin)"
+
+echo
+ 
+"URL: 
+${PROJECT_URL}
+${FUNC_PATH}
+"
+
+echo
+ 
+"Payload:"
+
+echo
+ 
+"
+${PAYLOAD}
+"
+
+echo
+
+SERVICE_RESP=$(mktemp)
+SERVICE_HEADERS=$(mktemp)
+# Use curl to show headers and body, save separately
+
+curl -sS -D 
+"
+${SERVICE_HEADERS}
+"
+ -o 
+"
+${SERVICE_RESP}
+"
+ -w 
+"\n%{http_code}"
+ \
+  -X POST 
+"
+${PROJECT_URL}
+${FUNC_PATH}
+"
+ \
+  -H 
+"Authorization: Bearer 
+${SERVICE_ROLE_KEY}
+"
+ \
+  -H 
+"Content-Type: application/json"
+ \
+  --data-raw 
+"
+${PAYLOAD}
+"
+ \
+  || 
+true
+
+SERVICE_CODE=$(tail -n1 
+"
+${SERVICE_RESP}
+"
+ | tr -d 
+'\r\n'
+ || 
+true
+)
+# Actually, curl appended http code on stdout; handle robustly:
+
+HTTP_CODE=$(tail -n1 
+"
+${SERVICE_RESP}
+"
+ || 
+true
+)
+BODY=$(cat 
+"
+${SERVICE_RESP}
+"
+ | sed 
+'$d'
+ || 
+true
+)
+echo
+ 
+"HTTP status: 
+${HTTP_CODE}
+"
+
+echo
+ 
+"Response headers:"
+
+sed -n 
+'1,200p'
+ 
+"
+${SERVICE_HEADERS}
+"
+ || 
+true
+
+echo
+
+echo
+ 
+"Response body:"
+
+echo
+ 
+"
+${BODY}
+"
+
+rm -f 
+"
+${SERVICE_RESP}
+"
+ 
+"
+${SERVICE_HEADERS}
+"
+
+# 2) Call as authenticated user
+
+div
+echo
+ 
+"2) Calling Edge Function as authenticated user (USER_JWT)"
+
+echo
+ 
+"URL: 
+${PROJECT_URL}
+${FUNC_PATH}
+"
+
+echo
+ 
+"Payload:"
+
+echo
+ 
+"
+${PAYLOAD}
+"
+
+echo
+
+AUTH_RESP=$(mktemp)
+AUTH_HEADERS=$(mktemp)
+curl -sS -D 
+"
+${AUTH_HEADERS}
+"
+ -o 
+"
+${AUTH_RESP}
+"
+ -w 
+"\n%{http_code}"
+ \
+  -X POST 
+"
+${PROJECT_URL}
+${FUNC_PATH}
+"
+ \
+  -H 
+"Authorization: Bearer 
+${USER_JWT}
+"
+ \
+  -H 
+"Content-Type: application/json"
+ \
+  --data-raw 
+"
+${PAYLOAD}
+"
+ \
+  || 
+true
+
+HTTP_CODE_AUTH=$(tail -n1 
+"
+${AUTH_RESP}
+"
+ || 
+true
+)
+BODY_AUTH=$(cat 
+"
+${AUTH_RESP}
+"
+ | sed 
+'$d'
+ || 
+true
+)
+echo
+ 
+"HTTP status: 
+${HTTP_CODE_AUTH}
+"
+
+echo
+ 
+"Response headers:"
+
+sed -n 
+'1,200p'
+ 
+"
+${AUTH_HEADERS}
+"
+ || 
+true
+
+echo
+
+echo
+ 
+"Response body:"
+
+echo
+ 
+"
+${BODY_AUTH}
+"
+
+rm -f 
+"
+${AUTH_RESP}
+"
+ 
+"
+${AUTH_HEADERS}
+"
+
+# 3) Optional DB verification via REST admin (requires SERVICE_ROLE_KEY)
+
+div
+echo
+ 
+"3) Optional DB verification via REST admin (public.virtual_cards & public.transactions)"
+
+echo
+ 
+"This step uses the service_role key to query the REST API for rows created in the last 5 minutes"
+
+read
+ -p 
+"Run DB verification now? (y/N) "
+ run_verify
+if
+ [[ 
+"
+${run_verify:-N}
+"
+ =~ ^([yY][eE][sS]|[yY])$ ]]; 
+then
+
+  NOW_ISO=$(date -u +
+"%Y-%m-%dT%H:%M:%SZ"
+)
+  SINCE_ISO=$(date -u -d 
+'5 minutes ago'
+ +
+"%Y-%m-%dT%H:%M:%SZ"
+ 2>/dev/null || date -u -v -5M +
+"%Y-%m-%dT%H:%M:%SZ"
+)
+  
+echo
+ 
+"Checking rows created since 
+${SINCE_ISO}
+ (UTC)"
+
+  
+# Query virtual_cards
+
+  
+echo
+
+  
+echo
+ 
+"Querying public.virtual_cards for identifier '
+${IDENTIFIER}
+'"
+
+  VC_URL=
+"
+${PROJECT_URL}
+/rest/v1/virtual_cards?select=*&created_at=gt.
+${SINCE_ISO}
+&user_id=eq.
+${IDENTIFIER}
+"
+
+  
+echo
+ 
+"GET 
+${VC_URL}
+"
+
+  curl -sS -X GET 
+"
+${VC_URL}
+"
+ \
+    -H 
+"apikey: 
+${SERVICE_ROLE_KEY}
+"
+ \
+    -H 
+"Authorization: Bearer 
+${SERVICE_ROLE_KEY}
+"
+ \
+    -H 
+"Accept: application/json"
+ \
+    || 
+echo
+ 
+"Failed to query virtual_cards"
+
+  
+echo
+
+  
+# Query transactions (if table exists)
+
+  
+echo
+ 
+"Querying public.transactions for identifier '
+${IDENTIFIER}
+'"
+
+  TX_URL=
+"
+${PROJECT_URL}
+/rest/v1/transactions?select=*&created_at=gt.
+${SINCE_ISO}
+&metadata->>note=eq.automated test 
+${IDENTIFIER}
+"
+
+  
+echo
+ 
+"GET 
+${TX_URL}
+"
+
+  curl -sS -X GET 
+"
+${TX_URL}
+"
+ \
+    -H 
+"apikey: 
+${SERVICE_ROLE_KEY}
+"
+ \
+    -H 
+"Authorization: Bearer 
+${SERVICE_ROLE_KEY}
+"
+ \
+    -H 
+"Accept: application/json"
+ \
+    || 
+echo
+ 
+"Failed to query transactions"
+
+  
+echo
+
+else
+
+  
+echo
+ 
+"DB verification skipped."
+
+fi
+
+div
+echo
+ 
+"Test completed. Review the HTTP statuses and response bodies above."
+
+echo
+ 
+"If you want me to run the verification step myself, I cannot use your keys here — run the script locally with your keys or paste sanitized logs for help."
+
+Notes and safety:
+
+I replaced your keys in this script with placeholders. Do not paste secrets in chat. Paste them only into the script on your local machine.
+The REST queries assume tables named virtual_cards and transactions. If table names or column names differ, edit the REST query URLs accordingly.
+The script uses a simple identifier in the payload to make it easy to find rows created by this test. Adjust payload shape as needed to match your Edge Function's expected input.
+If your function requires additional headers or environment variables, add them to the curl calls.
+If you want, I can:
+
+Provide an alternative Node.js test script that runs the same sequence and parses JSON responses.
+Help adapt the REST verification queries to your actual table/column names — tell me the exact table names and relevant columns (e.g., user_id, wallet_address, metadata fields) and I'll update the script.

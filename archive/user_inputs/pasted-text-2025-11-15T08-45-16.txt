@@ -1,0 +1,231 @@
+his contract is better structured, but there are still several issues that could cause deployment failure:
+
+Issues to Fix:
+1. Import Path Problems
+draft-ERC20Permit.sol is outdated. Use ERC20Permit.sol
+In OpenZeppelin 5.0+, Pausable and ReentrancyGuard moved from security/ to utils/
+2. Version Compatibility
+_beforeTokenTransfer is deprecated in OpenZeppelin 5.0+
+Need to use _update instead for newer versions
+3. Missing Pausable Integration
+You're not using ERC20Pausable which handles pausing properly
+Here's the corrected version:
+solidity
+
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
+import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Pausable.sol";
+import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol";
+
+/**
+ * @title USDStablecoinSOVR
+ * @dev USD-pegged stablecoin optimized for commerce transactions
+ */
+contract USDStablecoinSOVR is ERC20, Ownable, ERC20Pausable, ReentrancyGuard, ERC20Permit {
+    
+    // Constants
+    uint256 public constant MIN_TX_AMOUNT = 0.01e18; // $0.01 minimum
+    uint256 public constant MAX_TX_AMOUNT = 1000000e18; // $1M maximum
+    
+    // Merchant mappings
+    mapping(address => bool) public authorizedMerchants;
+    mapping(address => uint256) public merchantLimits;
+    
+    // Events
+    event CommerceTransaction(address indexed from, address indexed to, uint256 amount, string description);
+    event MerchantAuthorized(address indexed merchant, uint256 dailyLimit);
+    event MerchantRevoked(address indexed merchant);
+    event CommerceFeeUpdated(uint256 newFeeBps);
+    
+    // State variables
+    uint256 public commerceFeeBps = 25; // 0.25%
+    uint256 private constant FEE_DENOMINATOR = 10000;
+    address public treasury;
+    
+    modifier validAmount(uint256 amount) {
+        require(amount >= MIN_TX_AMOUNT, "Amount below minimum");
+        require(amount <= MAX_TX_AMOUNT, "Amount exceeds maximum");
+        _;
+    }
+    
+    constructor(
+        string memory _name,
+        string memory _symbol
+    ) 
+        ERC20(_name, _symbol) 
+        ERC20Permit(_name)
+        Ownable(msg.sender)
+    {
+        treasury = msg.sender;
+        _mint(msg.sender, 1000000e18); // 1M initial supply
+    }
+    
+    function mint(address to, uint256 amount) 
+        external 
+        onlyOwner 
+        validAmount(amount)
+    {
+        _mint(to, amount);
+    }
+    
+    function burn(uint256 amount) 
+        external 
+        validAmount(amount)
+    {
+        _burn(msg.sender, amount);
+    }
+    
+    function transferWithDescription(
+        address to, 
+        uint256 amount, 
+        string calldata description
+    ) 
+        external 
+        nonReentrant 
+        validAmount(amount) 
+        whenNotPaused
+        returns (bool)
+    {
+        uint256 fee = 0;
+        if (authorizedMerchants[to] && commerceFeeBps > 0) {
+            fee = (amount * commerceFeeBps) / FEE_DENOMINATOR;
+            if (fee > 0) {
+                _transfer(msg.sender, treasury, fee);
+            }
+            _transfer(msg.sender, to, amount - fee);
+        } else {
+            _transfer(msg.sender, to, amount);
+        }
+        
+        emit CommerceTransaction(msg.sender, to, amount, description);
+        return true;
+    }
+    
+    function transfer(address to, uint256 amount) 
+        public 
+        override 
+        validAmount(amount)
+        whenNotPaused
+        returns (bool)
+    {
+        if (authorizedMerchants[to] && commerceFeeBps > 0) {
+            uint256 fee = (amount * commerceFeeBps) / FEE_DENOMINATOR;
+            if (fee > 0) {
+                super.transfer(treasury, fee);
+            }
+            return super.transfer(to, amount - fee);
+        }
+        return super.transfer(to, amount);
+    }
+    
+    function transferFrom(
+        address from,
+        address to,
+        uint256 amount
+    ) 
+        public 
+        override 
+        validAmount(amount)
+        whenNotPaused
+        returns (bool) 
+    {
+        if (authorizedMerchants[to] && commerceFeeBps > 0) {
+            uint256 fee = (amount * commerceFeeBps) / FEE_DENOMINATOR;
+            address spender = _msgSender();
+            _spendAllowance(from, spender, amount);
+            
+            if (fee > 0) {
+                _transfer(from, treasury, fee);
+            }
+            _transfer(from, to, amount - fee);
+            return true;
+        }
+        return super.transferFrom(from, to, amount);
+    }
+    
+    function authorizeMerchant(address merchant, uint256 dailyLimit) 
+        external 
+        onlyOwner 
+    {
+        require(merchant != address(0), "Invalid merchant");
+        authorizedMerchants[merchant] = true;
+        merchantLimits[merchant] = dailyLimit;
+        emit MerchantAuthorized(merchant, dailyLimit);
+    }
+    
+    function revokeMerchant(address merchant) 
+        external 
+        onlyOwner 
+    {
+        authorizedMerchants[merchant] = false;
+        merchantLimits[merchant] = 0;
+        emit MerchantRevoked(merchant);
+    }
+    
+    function updateCommerceFee(uint256 newFeeBps) 
+        external 
+        onlyOwner 
+    {
+        require(newFeeBps <= 100, "Fee too high"); // Max 1%
+        commerceFeeBps = newFeeBps;
+        emit CommerceFeeUpdated(newFeeBps);
+    }
+    
+    function updateTreasury(address newTreasury) 
+        external 
+        onlyOwner 
+    {
+        require(newTreasury != address(0), "Invalid treasury address");
+        treasury = newTreasury;
+    }
+    
+    function pause() external onlyOwner {
+        _pause();
+    }
+    
+    function unpause() external onlyOwner {
+        _unpause();
+    }
+    
+    function isMerchant(address account) external view returns (bool) {
+        return authorizedMerchants[account];
+    }
+    
+    function getMerchantLimit(address merchant) external view returns (uint256) {
+        return merchantLimits[merchant];
+    }
+    
+    // Override required for ERC20Pausable
+    function _update(
+        address from,
+        address to,
+        uint256 amount
+    ) internal override(ERC20, ERC20Pausable) {
+        super._update(from, to, amount);
+    }
+}
+Key Changes Made:
+Used ERC20Pausable instead of manually integrating Pausable
+Fixed imports for OpenZeppelin 5.0 compatibility
+Replaced _beforeTokenTransfer with _update override
+Added whenNotPaused modifiers to transfer functions
+Fixed fee logic in transfer and transferFrom
+Added validation for merchant address
+To Deploy Successfully:
+In Remix: Use the correct import version
+
+solidity
+
+import "@openzeppelin/contracts@5.0.0/token/ERC20/ERC20.sol";
+Check your wallet balance has enough ETH for deployment
+
+Use manual gas limit if estimation still fails:
+
+JavaScript
+
+{ gasLimit: 4000000 }
+This should deploy successfully!
